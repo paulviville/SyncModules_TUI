@@ -76,7 +76,7 @@ export default class GUIController {
 	#addModulesControlPanel ( ) {
 		this.#panels.modulesControls = this.#gui.addFolder( "Modules Controls");
 		
-		const moduleTypesOptions = Object.keys( ModuleTypes );
+		const moduleTypesOptions = ModuleTypes.list;
 		const selectedType = { type: moduleTypesOptions[ 0 ] }
 		this.#panels.modulesControls.add( selectedType, "type", moduleTypesOptions );
 		this.#panels.modulesControls.add( { addModule: ( ) => {

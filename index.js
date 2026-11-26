@@ -10,6 +10,8 @@ import GUIController from './GUIController.js';
 import ImageImportController from './SyncModulesViews/Controllers/ImageImportController.js';
 import uuid from './uuid.js';
 
+
+
 // const app = document.getElementById('app');
 // const btnFs = document.getElementById('btn-fullscreen');
 
@@ -143,11 +145,16 @@ function runTestObjectModule ( ) {
   const p1 = registry.addModule( "OPrimitiveModule", uuid( ), true );
   const p2 = registry.addModule( "OPrimitiveModule", uuid( ), true );
   const p3 = registry.addModule( "OPrimitiveModule", uuid( ), true );
+  const m0 = registry.addModule( "MeshModule", uuid( ), true );
+  const m1 = registry.addModule( "MeshModule", uuid( ), true );
 
   objectModule.addChildren( [ p0.UUID ], true );
   objectModule.addChildren( [ p1.UUID ], true );
   p1.addChildren( [ p2.UUID ], true );
   p1.addChildren( [ p3.UUID ], true );
+  p3.addChildren( [ m0.UUID ], true );
+  p3.addChildren( [ m1.UUID ], true );
+
 
 
   //objectModule.addChildren( [ objectModule.UUID ], true );
