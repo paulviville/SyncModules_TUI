@@ -4,11 +4,10 @@ import SceneController from "./SceneController.js";
 import ClientManager from "./ClientManager.js";
 
 import GUI from './three/libs/lil-gui.module.min.js';
-import GUICore from './SyncModulesGUI/GUICore.js';
-import GUIRegistry from './SyncModulesGUI/GUIRegistry.js';
+import GUIRegistry, { GUICore } from './SyncModulesTUI/index.js';
 import GUIController from './GUIController.js';
 import ImageImportController from './SyncModulesViews/Controllers/ImageImportController.js';
-import uuid from './uuid.js';
+import { uuid } from './SyncModules/index.js';
 
 
 
@@ -130,13 +129,11 @@ guiController.modulesRegistry = clientManager.modulesRegistry;
 function runTestObjectModule ( ) {
   const registry = clientManager.modulesRegistry;
   const objectModule = registry.addModule( "ObjectModule", uuid( ), true );
-  console.log( objectModule );
 
   const obj1 = registry.addModule( "ObjectModule", uuid( ), true );
   const dl0 = registry.addModule( "DirectionalLightModule", uuid( ), true );
 
   objectModule.addChildren( [ obj1.UUID ], true );
-  console.log( objectModule.children );
   //objectModule.addChildren( [ pl0.UUID ], true );
   objectModule.addChildren( [ dl0.UUID ], true );
   //console.log(pl0.children)
@@ -183,6 +180,18 @@ guiController.setNetworkCallbacks(
 		clientManager.disconnect( );
 	}
 )
+
+guiController.setInstanceCallbacks( {
+	join: ( instanceUUID ) => clientManager.joinInstance( instanceUUID ),
+	leave: ( ) => clientManager.leaveInstance( ),
+	add: ( ) => clientManager.addInstance( ),
+	remove: ( instanceUUID ) => clientManager.removeInstance( instanceUUID ),
+	clear: ( instanceUUID ) => clientManager.clearInstance( instanceUUID ),
+} );
+clientManager.setInstanceCallbacks( {
+	onInstancesList: ( instancesList ) => guiController.setInstancesList( instancesList ),
+	onInstanceChange: ( instanceUUID ) => guiController.setCurrentInstance( instanceUUID ),
+} );
 
 // clientManager.connect( "wss://icos.univ-reims.fr", "443" );
 window.addEventListener("beforeunload", (event) => { clientManager.beforeUnload( event ) } );

@@ -34,7 +34,6 @@ export default class SceneController {
 	#raycaster = new THREE.Raycaster();
 
 	constructor ( container ) {
-		console.log( `SceneController - constructor` );
 		// console.log( leftModel )
 
 		this.#renderer = new THREE.WebGLRenderer({antialias: true});
@@ -146,12 +145,10 @@ export default class SceneController {
 	}
 
 	addObject ( gltfModule ) {
-		console.log( `adding gltf module ${ gltfModule.UUID }`);
 		this.#gltfs.add( gltfModule );
 	}
 	
 	removeObject ( gltfModule ) {
-		console.log( `removing gltf module ${ gltfModule.UUID }`);
 		this.#gltfs.delete( gltfModule );
 	}
 
