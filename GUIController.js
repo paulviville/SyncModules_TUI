@@ -2,6 +2,7 @@ import GUI from './three/libs/lil-gui.module.min.js';
 
 import GUIRegistry from './SyncModulesTUI/index.js';
 import { ModuleTypes, uuid } from './SyncModules/index.js';
+import GLBImportController from './SyncModulesViews/Controllers/GLBImportController.js';
 
 const sidebar = document.getElementById('sidebar');
 
@@ -102,6 +103,31 @@ export default class GUIController {
 		this.#panels.modulesControls.add( { addModule: ( ) => {
 			this.#moduleRegistry.addModule( selectedType.type, uuid( ), true );
 		} }, "addModule" );
+
+		const glbImport = {
+			mode: "split",
+			importGLB: ( ) => this.#importGLB( glbImport.mode ),
+		};
+		this.#panels.modulesControls.add( glbImport, "mode", [ "split", "one mesh" ] ).name( "glb mode" );
+		this.#panels.modulesControls.add( glbImport, "importGLB" ).name( "import glb" );
+	}
+
+	/**
+	 * Imports a glb chosen by the user at the root ( synced ).
+	 * @param {"split"|"one mesh"} mode - one module per visible node, or the whole file in one MeshModule
+	 */
+	async #importGLB ( mode ) {
+		const controller = new GLBImportController( this.#moduleRegistry );
+		const file = await controller.pickFile( );
+		if ( file === undefined ) {
+			return;
+		}
+
+		if ( mode == "split" ) {
+			await controller.importSplit( file );
+		} else {
+			await controller.importAsMesh( file );
+		}
 	}
 
 	get gui ( ) {
