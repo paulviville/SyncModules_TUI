@@ -1,9 +1,22 @@
 import { Vector3 } from './three/three.module.js';
 import App from "./SyncModulesApp/App.js";
 import ToolSet from "./SyncModulesApp/ToolSet.js";
+import ModuleTypes from "./SyncModules/Core/ModuleTypes.js";
+import ObjectModule from "./SyncModules/ObjectModule.js";
 
-/// modules the editor can select
-const PICKABLE = [ "PrimitiveModule", "GLTFModule" ];
+/**
+ * Types the editor can select: primitives, glTFs, ObjectModule and every registered type extending it.
+ * Read when picking: types registered later are included.
+ * @returns {string[]}
+ */
+function pickableTypes ( ) {
+	const objectTypes = ModuleTypes.list.filter( type => {
+		const Module = ModuleTypes.get( type );
+		return Module === ObjectModule || Module.prototype instanceof ObjectModule;
+	} );
+
+	return [ "PrimitiveModule", "GLTFModule", ...objectTypes ];
+}
 
 /**
  * @typedef {import( "./SyncModulesApp/App.js" ).AppContext & {
@@ -62,7 +75,7 @@ export default class EditorApp extends App {
 			return undefined;
 		}
 
-		return this.stage.pick( event.ray, { types: PICKABLE, skipLocked: true } );
+		return this.stage.pick( event.ray, { types: pickableTypes( ), skipLocked: true } );
 	}
 
 	/** @param {import( "./SyncModulesApp/InputRouter.js" ).ActionEvent} event */
