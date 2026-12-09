@@ -1,7 +1,8 @@
-import * as THREE from './three/three.module.js';
-import { OrbitControls } from './three/controls/OrbitControls.js';
-import SceneController from "./SceneController.js";
-import ClientManager from "./ClientManager.js";
+import ClientSession from "./SyncModulesApp/ClientSession.js";
+import Stage from "./SyncModulesApp/Stage.js";
+import InputRouter from "./SyncModulesApp/InputRouter.js";
+import MouseInput from "./SyncModulesApp/MouseInput.js";
+import EditorApp from "./EditorApp.js";
 
 import GUI from './three/libs/lil-gui.module.min.js';
 import GUIRegistry, { GUICore } from './SyncModulesTUI/index.js';
@@ -42,7 +43,7 @@ const fsElement = () => document.fullscreenElement || document.webkitFullscreenE
  
 function syncFsButton() {
   btnFs.textContent = (fsElement() || app.classList.contains('pseudo-fs')) ? '✕' : '⛶';
-  requestAnimationFrame(resize);
+  requestAnimationFrame(() => stage.resize());
 }
 function toggleFullscreen() {
   if (!reqFs) {                                   // iPhone Safari: no Fullscreen API, use CSS fallback
@@ -62,21 +63,28 @@ document.addEventListener('webkitfullscreenchange', syncFsButton);
 const viewport = document.getElementById('viewport');
 const sidebar = document.getElementById('sidebar');
 
-// const sceneController = new SceneController( viewport );
-// sceneController.startRender( )
+const MOUSE_BINDINGS = {
+	click: "select",
+	keys: { n: "spawn", Delete: "delete", c: "duplicate", m: "cycleMode", p: "cyclePrimitive" },
+};
 
-const clientManager = new ClientManager( );
+const session = new ClientSession( );
+const stage = new Stage( viewport, session, { debug: true } );
+const input = new InputRouter( [ new MouseInput( stage.domElement, stage.camera, MOUSE_BINDINGS ) ], stage );
 
+/// client camera, synced, not shown here
+const cameraModule = session.addModule( "CameraModule", true, true );
+stage.setViewVisible( cameraModule, false );
+stage.controls.setModule( cameraModule );
 
-// --- Resize canvas to its container ---
-function resize() {
-  const { clientWidth: w, clientHeight: h } = viewport;
-  clientManager.sceneController.renderer.setSize(w, h, false);
-  clientManager.sceneController.camera.aspect = w / h;
-  clientManager.sceneController.camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(viewport);
-resize();
+const editorApp = new EditorApp( { session, stage, input } );
+editorApp.start( );
+stage.start( );
+
+/// Debug
+window.session = session;
+window.stage = stage;
+window.editorApp = editorApp;
 
 // --- lil-gui as a sidebar ---
 // const params = {
@@ -104,11 +112,11 @@ resize();
 
 
 const guiController = new GUIController( );
-guiController.modulesRegistry = clientManager.modulesRegistry;
+guiController.modulesRegistry = session.modulesRegistry;
 
 
 //window.testImageModule = ( x = 0, y = 0, z = 0 ) => {
-//	const imageModule = clientManager.addModule(
+//	const imageModule = session.addModule(
 //		"ImageModule",
 //		true,
 //		true,
@@ -123,11 +131,11 @@ guiController.modulesRegistry = clientManager.modulesRegistry;
 //	imageModule.updateTransform( { translation: [ x, y, z] }, true );
 //}
 
-// clientManager.connect(`ws://127.0.0.1`, "3000");
-// clientManager.connect(`ws://130.79.90.188`, "3000");
+// session.connect(`ws://127.0.0.1`, "3000");
+// session.connect(`ws://130.79.90.188`, "3000");
 
 function runTestObjectModule ( ) {
-  const registry = clientManager.modulesRegistry;
+  const registry = session.modulesRegistry;
   const objectModule = registry.addModule( "ObjectModule", uuid( ), true );
 
   const obj1 = registry.addModule( "ObjectModule", uuid( ), true );
@@ -174,24 +182,24 @@ window.runTestObjectModule = runTestObjectModule;
 
 guiController.setNetworkCallbacks(
 	( url, port ) => {
-		clientManager.connect( url, port );
+		session.connect( url, port );
 	},
 	( ) => {
-		clientManager.disconnect( );
+		session.disconnect( );
 	}
 )
 
 guiController.setInstanceCallbacks( {
-	join: ( instanceUUID ) => clientManager.joinInstance( instanceUUID ),
-	leave: ( ) => clientManager.leaveInstance( ),
-	add: ( ) => clientManager.addInstance( ),
-	remove: ( instanceUUID ) => clientManager.removeInstance( instanceUUID ),
-	clear: ( instanceUUID ) => clientManager.clearInstance( instanceUUID ),
+	join: ( instanceUUID ) => session.joinInstance( instanceUUID ),
+	leave: ( ) => session.leaveInstance( ),
+	add: ( ) => session.addInstance( ),
+	remove: ( instanceUUID ) => session.removeInstance( instanceUUID ),
+	clear: ( instanceUUID ) => session.clearInstance( instanceUUID ),
 } );
-clientManager.setInstanceCallbacks( {
+session.setInstanceCallbacks( {
 	onInstancesList: ( instancesList ) => guiController.setInstancesList( instancesList ),
 	onInstanceChange: ( instanceUUID ) => guiController.setCurrentInstance( instanceUUID ),
 } );
 
-// clientManager.connect( "wss://icos.univ-reims.fr", "443" );
-window.addEventListener("beforeunload", (event) => { clientManager.beforeUnload( event ) } );
+// session.connect( "wss://icos.univ-reims.fr", "443" );
+window.addEventListener("beforeunload", (event) => { session.beforeUnload( ) } );

@@ -7,3 +7,7 @@
 [submodule "SyncModulesTUI"]
 	path = SyncModulesTUI
 	url = git@github.com:paulviville/SyncModulesTUI.git
+[submodule "SyncModulesApp"]
+	path = SyncModulesApp
+	url = git@github.com:paulviville/SyncModulesApp.git
+	branch = refactor
