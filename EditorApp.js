@@ -2,7 +2,7 @@ import { Vector3 } from './three/three.module.js';
 import App from "./SyncModulesApp/App.js";
 import ToolSet from "./SyncModulesApp/ToolSet.js";
 import ModuleTypes from "./SyncModules/Core/ModuleTypes.js";
-import ObjectModule from "./SyncModules/ObjectModule.js";
+import ObjectModule from "./SyncModules/objects/ObjectModule.js";
 
 /**
  * Types the editor can select: primitives, glTFs, ObjectModule and every registered type extending it.
@@ -137,7 +137,7 @@ export default class EditorApp extends App {
 		primitive.updatePrimitive( next, true );
 	}
 
-	/** @returns {import( "./SyncModules/PrimitiveModule.js" ).default|undefined} */
+	/** @returns {import( "./SyncModules/objects/PrimitiveModule.js" ).default|undefined} */
 	#selectedPrimitive ( ) {
 		const module = this.#tools.module;
 		return module?.type == "PrimitiveModule" ? module : undefined;
